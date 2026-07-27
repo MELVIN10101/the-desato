@@ -247,7 +247,7 @@ export default function App() {
         {/* Scalloped / Wavy Edge Divider */}
         <div className="wave-divider">
           <svg viewBox="0 0 1440 120" fill="none" preserveAspectRatio="none">
-            <path d="M0,0 C150,90 350,-40 500,50 C650,140 900,0 1100,60 C1250,110 1380,20 1440,40 L1440,120 L0,120 Z" fill="#fff8f0"></path>
+            <path d="M0,0 C150,90 350,-40 500,50 C650,140 900,0 1100,60 C1250,110 1380,20 1440,40 L1440,120 L0,120 Z" fill="var(--bg-blush)"></path>
           </svg>
         </div>
       </section>
@@ -431,11 +431,16 @@ export default function App() {
       <footer className="footer">
         <div className="footer-wave">
           <svg viewBox="0 0 1440 120" fill="none" preserveAspectRatio="none">
-            <path d="M0,60 C300,120 600,0 900,80 C1200,140 1350,20 1440,60 L1440,120 L0,120 Z" fill="#1b0a10"></path>
+            <path d="M0,60 C300,120 600,0 900,80 C1200,140 1350,20 1440,60 L1440,120 L0,120 Z" fill="var(--bg-footer)"></path>
           </svg>
         </div>
 
         <div className="footer-content">
+          {/* Large Outlined Text Watermark placed ABOVE footer content */}
+          <div className="footer-watermark">
+            THE_DESATO
+          </div>
+
           <div className="footer-top">
             <div className="footer-logo-box">
               <img src="/logo.jpeg" alt="THE DESATO" className="footer-logo-img" />
@@ -453,11 +458,6 @@ export default function App() {
           <p className="footer-subtagline">100% Eggless • Pure Butter • Made with Love in Chennai ❤️</p>
           <div className="footer-copyright">
             <span>© {new Date().getFullYear()} THE DESATO. All rights reserved.</span>
-          </div>
-
-          {/* Large Outlined Text Watermark (Matching video style) */}
-          <div className="footer-watermark">
-            THE_DESATO
           </div>
         </div>
       </footer>
