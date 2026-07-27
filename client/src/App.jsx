@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from 'react';
-import './index.css';
+import AdminApp from './components/AdminApp';
+import { subscribeToMenu } from './firebase';
 
 // ===== DATA =====
 const specialOffers = [
@@ -161,12 +161,34 @@ const shippingInfo = [
 export default function App() {
   const [loading, setLoading] = useState(true);
   const [activeCategory, setActiveCategory] = useState('cookies');
+  
+  // Real-time state driven by Firestore / Mobile Admin App
+  const [offersData, setOffersData] = useState(specialOffers);
+  const [categoriesData, setCategoriesData] = useState(categories);
+  const [productsDataState, setProductsDataState] = useState(products);
+  const [showAdmin, setShowAdmin] = useState(false);
 
   useEffect(() => {
     const timer = setTimeout(() => {
       setLoading(false);
     }, 2200);
-    return () => clearTimeout(timer);
+
+    // URL parameter check for admin portal ?admin=true
+    if (window.location.search.includes('admin=true')) {
+      setShowAdmin(true);
+    }
+
+    // Subscribe to Firebase Firestore real-time menu updates
+    const unsubscribe = subscribeToMenu((data) => {
+      if (data.offers) setOffersData(data.offers);
+      if (data.categories) setCategoriesData(data.categories);
+      if (data.products) setProductsDataState(data.products);
+    });
+
+    return () => {
+      clearTimeout(timer);
+      unsubscribe();
+    };
   }, []);
 
   const handleWhatsApp = (product) => {
@@ -182,8 +204,25 @@ export default function App() {
     if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
+  const handleUpdateFromAdmin = (updated) => {
+    if (updated.offers) setOffersData(updated.offers);
+    if (updated.categories) setCategoriesData(updated.categories);
+    if (updated.products) setProductsDataState(updated.products);
+  };
+
   return (
     <div className="app">
+      {/* ===== MOBILE ADMIN PORTAL MODAL ===== */}
+      {showAdmin && (
+        <AdminApp
+          initialOffers={offersData}
+          initialCategories={categoriesData}
+          initialProducts={productsDataState}
+          onUpdateData={handleUpdateFromAdmin}
+          onClose={() => setShowAdmin(false)}
+        />
+      )}
+
       {/* ===== PRELOADER SCREEN ===== */}
       <div className={`preloader ${loading ? 'active' : 'loaded'}`}>
         <div className="preloader-content">
@@ -197,7 +236,7 @@ export default function App() {
 
       {/* ===== NAVBAR ===== */}
       <nav className="nav">
-        <div className="nav-brand-container">
+        <div className="nav-brand-container" style={{ cursor: 'pointer' }} onClick={() => setShowAdmin(true)}>
           <img src="/logo.jpeg" alt="THE DESATO" className="nav-logo-img" />
           <span className="nav-brand-text">THE DESATO</span>
         </div>
@@ -206,6 +245,7 @@ export default function App() {
           <a href="#offers">Offers</a>
           <a href="#menu">Menu</a>
           <a href="#shipping">Shipping</a>
+          <button className="nav-admin-link" onClick={() => setShowAdmin(true)}>⚙️ Admin</button>
         </div>
         <button className="nav-cta" onClick={() => handleWhatsApp()}>
           Order Now
@@ -265,7 +305,7 @@ export default function App() {
         </div>
 
         <div className="explore-grid">
-          {categories.map((cat) => (
+          {categoriesData.map((cat) => (
             <div
               key={cat.id}
               className={`explore-card ${activeCategory === cat.id ? 'active' : ''}`}
@@ -317,7 +357,7 @@ export default function App() {
         </div>
 
         <div className="offers-container">
-          {specialOffers.map((offer) => (
+          {offersData.map((offer) => (
             <div key={offer.id} className="offer-banner-card" style={{ '--banner-bg': offer.bgColor }}>
               <div className="offer-banner-left">
                 <span className="offer-banner-emoji">{offer.emoji}</span>
@@ -342,8 +382,8 @@ export default function App() {
 
       {/* ===== COMPLETE PRODUCT CATALOG BY CATEGORY ===== */}
       <section className="catalog-section">
-        {categories.map((cat) => {
-          const catData = products[cat.id];
+        {categoriesData.map((cat) => {
+          const catData = productsDataState[cat.id];
           if (!catData) return null;
           return (
             <div key={cat.id} className="catalog-category-block" id={`cat-${cat.id}`}>
