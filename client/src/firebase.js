@@ -1,42 +1,43 @@
-import { initializeApp } from 'firebase/app';
-import { 
-  getFirestore, 
-  doc, 
-  onSnapshot, 
-  setDoc 
-} from 'firebase/firestore';
-
-const firebaseConfig = {
-  apiKey: import.meta.env.VITE_FIREBASE_API_KEY || "AIzaSyDXUopLjfu0bKBQcSLuwGXubwr-F_H0-ks",
-  authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN || "the-desato.firebaseapp.com",
-  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID || "the-desato",
-  storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET || "the-desato.firebasestorage.app",
-  messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID || "916575148386",
-  appId: import.meta.env.VITE_FIREBASE_APP_ID || "1:916575148386:web:d4452f3cde0f61e657343b",
-  measurementId: import.meta.env.VITE_FIREBASE_MEASUREMENT_ID || "G-RK57NJFEK3"
-};
-
-const app = initializeApp(firebaseConfig);
-export const db = getFirestore(app);
-
+// Local Storage fallback when no online database is required
 export const isFirebaseConfigured = () => {
-  return true;
+  return false; // Turn off live firebase config indicator in Admin Panel
 };
 
-// Realtime menu listener
+// Local storage menu listener with session event bindings
 export const subscribeToMenu = (callback) => {
-  const menuDocRef = doc(db, 'bakery', 'menu_data');
-  return onSnapshot(menuDocRef, (snapshot) => {
-    if (snapshot.exists()) {
-      callback(snapshot.data());
+  // Try to load cached data on load
+  const cachedData = localStorage.getItem('desato_menu_data');
+  if (cachedData) {
+    try {
+      callback(JSON.parse(cachedData));
+    } catch (e) {
+      console.warn("Failed to parse cached menu data:", e);
     }
-  }, (err) => {
-    console.warn("Firestore snapshot notice:", err.message);
-  });
+  }
+
+  // Set up a custom event listener to handle updates within the session
+  const handleStorageChange = () => {
+    const updatedData = localStorage.getItem('desato_menu_data');
+    if (updatedData) {
+      try {
+        callback(JSON.parse(updatedData));
+      } catch (e) {
+        console.warn("Failed to parse updated menu data:", e);
+      }
+    }
+  };
+
+  window.addEventListener('desato_menu_updated', handleStorageChange);
+
+  // Return unsubscribe cleanup function
+  return () => {
+    window.removeEventListener('desato_menu_updated', handleStorageChange);
+  };
 };
 
-// Save menu updates from Admin Mobile App
+// Save menu updates to localStorage
 export const saveMenuToFirestore = async (data) => {
-  const menuDocRef = doc(db, 'bakery', 'menu_data');
-  await setDoc(menuDocRef, data, { merge: true });
+  localStorage.setItem('desato_menu_data', JSON.stringify(data));
+  // Dispatch a custom event to notify the listener in the current session
+  window.dispatchEvent(new Event('desato_menu_updated'));
 };

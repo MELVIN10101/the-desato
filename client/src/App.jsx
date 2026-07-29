@@ -192,11 +192,97 @@ export default function App() {
     };
   }, []);
 
-  const handleWhatsApp = (product) => {
-    const msg = product
-      ? `Hi! I'd like to order ${product} from the_desato 🍪`
-      : `Hi! I want to order from the_desato 🍪`;
-    window.open(`https://wa.me/919999999999?text=${encodeURIComponent(msg)}`, '_blank');
+  // Cart State
+  const [cart, setCart] = useState([]);
+  const [showCart, setShowCart] = useState(false);
+  const [toast, setToast] = useState({ show: false, message: '' });
+
+  // Toast Helper
+  const showToastMsg = (msg) => {
+    setToast({ show: true, message: msg });
+    setTimeout(() => setToast({ show: false, message: '' }), 3000);
+  };
+
+  // Helper to parse price string like "₹360" or "₹1,250" to integer
+  const parsePrice = (priceStr) => {
+    if (!priceStr) return 0;
+    const cleanStr = priceStr.replace(/[^0-9]/g, '');
+    const val = parseInt(cleanStr, 10);
+    return isNaN(val) ? 0 : val;
+  };
+
+  // Add item to cart
+  const addToCart = (name, size, priceStr) => {
+    const priceNum = parsePrice(priceStr);
+    const cartItemId = `${name}-${size}`;
+    
+    setCart((prevCart) => {
+      const existingItem = prevCart.find((item) => item.id === cartItemId);
+      if (existingItem) {
+        showToastMsg(`Increased quantity of ${name} (${size})! 🛒`);
+        return prevCart.map((item) =>
+          item.id === cartItemId ? { ...item, quantity: item.quantity + 1 } : item
+        );
+      }
+      showToastMsg(`Added ${name} (${size}) to cart! 🛒`);
+      return [...prevCart, { id: cartItemId, name, size, price: priceNum, priceString: priceStr, quantity: 1 }];
+    });
+  };
+
+  // Update item quantity
+  const updateQuantity = (itemId, delta) => {
+    setCart((prevCart) => {
+      return prevCart.map((item) => {
+        if (item.id === itemId) {
+          const newQty = item.quantity + delta;
+          return newQty > 0 ? { ...item, quantity: newQty } : item;
+        }
+        return item;
+      }).filter((item) => item.quantity > 0);
+    });
+  };
+
+  // Remove item from cart
+  const removeFromCart = (itemId, name) => {
+    setCart((prevCart) => prevCart.filter((item) => item.id !== itemId));
+    showToastMsg(`Removed ${name} from cart.`);
+  };
+
+  // Redirect for single direct order
+  const handleOrder = () => {
+    window.open('https://ig.me/m/the_desato', '_blank');
+  };
+
+  // Generate clean invoice text and copy to clipboard
+  const handleCheckout = () => {
+    if (cart.length === 0) return;
+
+    let invoice = `🍰 THE DESATO ORDER RECEIPT 🍰\n`;
+    invoice += `------------------------------\n`;
+    let total = 0;
+    
+    cart.forEach((item) => {
+      const subtotal = item.price * item.quantity;
+      total += subtotal;
+      invoice += `• ${item.quantity}x ${item.name} (${item.size}) - ₹${subtotal}\n`;
+    });
+    
+    invoice += `------------------------------\n`;
+    invoice += `Total Amount: ₹${total}\n\n`;
+    invoice += `Order Date: ${new Date().toLocaleDateString()}\n`;
+    invoice += `Please paste this receipt in our DM to confirm your order! 🍪`;
+
+    navigator.clipboard.writeText(invoice)
+      .then(() => {
+        showToastMsg("📋 Invoice Copied! Tap & hold in the Instagram chat box and select PASTE.");
+        setTimeout(() => {
+          window.open('https://ig.me/m/the_desato', '_blank');
+        }, 2200);
+      })
+      .catch((err) => {
+        console.error("Clipboard copy failed, redirecting anyway", err);
+        window.open('https://ig.me/m/the_desato', '_blank');
+      });
   };
 
   const scrollToCategory = (catId) => {
@@ -248,7 +334,7 @@ export default function App() {
           <a href="#shipping">Shipping</a>
           <button className="nav-admin-link" onClick={() => setShowAdmin(true)}>⚙️ Admin</button>
         </div>
-        <button className="nav-cta" onClick={() => handleWhatsApp()}>
+        <button className="nav-cta" onClick={() => handleOrder()}>
           Order Now
         </button>
       </nav>
@@ -383,21 +469,31 @@ export default function App() {
 
         <div className="offers-container">
           {offersData.map((offer) => (
-            <div key={offer.id} className="offer-banner-card" style={{ '--banner-bg': offer.bgColor }}>
-              <div className="offer-banner-left">
-                <span className="offer-banner-emoji">{offer.emoji}</span>
-                <span className="offer-banner-badge">{offer.badge}</span>
-                <h3 className="offer-banner-title">{offer.title}</h3>
-                <p className="offer-banner-desc">{offer.desc}</p>
+            <div key={offer.id} className="offer-premium-card" style={{ '--card-theme-color': offer.bgColor }}>
+              {/* Sticker Badge */}
+              <div className="offer-card-sticker-badge">
+                <span className="offer-badge-emoji">{offer.emoji}</span>
               </div>
-              <div className="offer-banner-right">
-                <div className="offer-banner-price-box">
-                  {offer.oldPrice && <span className="old-price">{offer.oldPrice}</span>}
-                  <span className="new-price">{offer.newPrice}</span>
-                  <span className="price-unit">/ {offer.size}</span>
+              
+              <div className="offer-card-body">
+                {/* Tagline Capsule */}
+                <span className="offer-tagline-capsule">{offer.badge}</span>
+                
+                <h3 className="offer-card-title">{offer.title}</h3>
+                <p className="offer-card-desc">{offer.desc}</p>
+              </div>
+              
+              <div className="offer-card-footer">
+                <div className="offer-price-container">
+                  <div className="offer-price-row">
+                    {offer.oldPrice && <span className="offer-old-price">{offer.oldPrice}</span>}
+                    <span className="offer-new-price">{offer.newPrice}</span>
+                    <span className="offer-price-unit">/ {offer.size}</span>
+                  </div>
                 </div>
-                <button className="btn-order-now" onClick={() => handleWhatsApp(offer.title)}>
-                  Order Now →
+                
+                <button className="offer-card-cta" onClick={() => addToCart(offer.title, offer.size, offer.newPrice)}>
+                  Add to Cart 🛒
                 </button>
               </div>
             </div>
@@ -431,12 +527,12 @@ export default function App() {
                           <span className="size-label">{p.size}</span>
                           <span className="dots-line" />
                           <span className="price-label">{p.price}</span>
+                          <button className="price-add-btn" onClick={() => addToCart(item.name, p.size, p.price)}>
+                            + Add
+                          </button>
                         </div>
                       ))}
                     </div>
-                    <button className="catalog-order-btn" onClick={() => handleWhatsApp(`${item.name} (${catData.title})`)}>
-                      Order on WhatsApp
-                    </button>
                   </div>
                 ))}
               </div>
@@ -526,6 +622,69 @@ export default function App() {
           </div>
         </div>
       </footer>
+
+      {/* ===== CART DRAWER ===== */}
+      <div className={`cart-drawer-overlay ${showCart ? 'active' : ''}`} onClick={() => setShowCart(false)}>
+        <div className="cart-drawer" onClick={(e) => e.stopPropagation()}>
+          <div className="cart-drawer-header">
+            <h3>🛒 Your Cart</h3>
+            <button className="cart-drawer-close" onClick={() => setShowCart(false)}>✕</button>
+          </div>
+
+          <div className="cart-drawer-items">
+            {cart.length === 0 ? (
+              <div className="cart-empty-state">
+                <span className="cart-empty-emoji">🧁</span>
+                <p>Your cart is empty!</p>
+                <p className="cart-empty-sub">Add some freshly baked treats to get started.</p>
+              </div>
+            ) : (
+              cart.map((item) => (
+                <div key={item.id} className="cart-item-card">
+                  <div className="cart-item-details">
+                    <h4 className="cart-item-name">{item.name}</h4>
+                    <span className="cart-item-size">{item.size} • {item.priceString}</span>
+                  </div>
+                  <div className="cart-item-actions">
+                    <div className="cart-qty-controls">
+                      <button onClick={() => updateQuantity(item.id, -1)}>-</button>
+                      <span>{item.quantity}</span>
+                      <button onClick={() => updateQuantity(item.id, 1)}>+</button>
+                    </div>
+                    <button className="cart-item-remove" onClick={() => removeFromCart(item.id, item.name)}>🗑️</button>
+                  </div>
+                </div>
+              ))
+            )}
+          </div>
+
+          {cart.length > 0 && (
+            <div className="cart-drawer-footer">
+              <div className="cart-total-row">
+                <span>Total:</span>
+                <span className="cart-total-price">₹{cart.reduce((sum, item) => sum + (item.price * item.quantity), 0)}</span>
+              </div>
+              <p className="cart-checkout-note">Pressing checkout copies your receipt. Simply paste it in the Instagram chat box to place your order!</p>
+              <button className="cart-checkout-btn" onClick={handleCheckout}>
+                Copy Invoice &amp; Order on Instagram
+              </button>
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* ===== FLOATING CART BUTTON ===== */}
+      {cart.length > 0 && (
+        <button className="cart-floating-btn" onClick={() => setShowCart(true)}>
+          <span className="cart-btn-icon">🛒</span>
+          <span className="cart-btn-badge">{cart.reduce((sum, item) => sum + item.quantity, 0)}</span>
+        </button>
+      )}
+
+      {/* ===== TOAST ALERTS ===== */}
+      <div className={`toast-alert ${toast.show ? 'show' : ''}`}>
+        {toast.message}
+      </div>
     </div>
   );
 }
