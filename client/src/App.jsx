@@ -1,3 +1,4 @@
+import React, { useState, useEffect } from 'react';
 import AdminApp from './components/AdminApp';
 import { subscribeToMenu } from './firebase';
 
@@ -263,23 +264,47 @@ export default function App() {
 
           {/* Floating Cupcake Centerpiece */}
           <div className="hero-cookie-center">
-            <img src="/cupcake.svg" alt="the_desato Cupcake" className="hero-cookie-img" />
+            <img src="/cupcake.png" alt="the_desato Cupcake" className="hero-cookie-img" />
           </div>
 
-          {/* Left & Right Floating Feature Cards */}
-          <div className="hero-card hero-card-left">
-            <span className="hero-card-emoji">🍪</span>
-            <div className="hero-card-text">
-              <h4>Scoopable Cookies</h4>
-              <p>Soft, warm &amp; pure butter</p>
+          {/* Floating Feature Cards */}
+          <div className="hero-card-wrapper hero-card-left-1">
+            <div className="hero-card" onClick={() => scrollToCategory('cookies')}>
+              <span className="hero-card-emoji">🍪</span>
+              <div className="hero-card-text">
+                <h4>Scoopable Cookies</h4>
+                <p>Soft, warm &amp; pure butter</p>
+              </div>
             </div>
           </div>
 
-          <div className="hero-card hero-card-right">
-            <span className="hero-card-emoji">🍫</span>
-            <div className="hero-card-text">
-              <h4>Brownie Bites</h4>
-              <p>100% Eggless with Nutella Dip</p>
+          <div className="hero-card-wrapper hero-card-right-1">
+            <div className="hero-card" onClick={() => scrollToCategory('brownies')}>
+              <span className="hero-card-emoji">🍫</span>
+              <div className="hero-card-text">
+                <h4>Brownie Slabs</h4>
+                <p>100% Eggless with Nutella Dip</p>
+              </div>
+            </div>
+          </div>
+
+          <div className="hero-card-wrapper hero-card-left-2">
+            <div className="hero-card" onClick={() => scrollToCategory('cakes')}>
+              <span className="hero-card-emoji">🎂</span>
+              <div className="hero-card-text">
+                <h4>Artisan Cakes</h4>
+                <p>Scratch made, zero premix</p>
+              </div>
+            </div>
+          </div>
+
+          <div className="hero-card-wrapper hero-card-right-2">
+            <div className="hero-card" onClick={() => scrollToCategory('tresleches')}>
+              <span className="hero-card-emoji">🍰</span>
+              <div className="hero-card-text">
+                <h4>Tres Leches</h4>
+                <p>Silky, melt-in-mouth cakes</p>
+              </div>
             </div>
           </div>
         </div>

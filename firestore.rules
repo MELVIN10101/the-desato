@@ -1,0 +1,15 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Security rules for the-desato bakery menu data
+    match /bakery/menu_data {
+      // Anyone can read the menu (customers visiting the website)
+      allow read: if true;
+      
+      // Allow writes to the menu document. 
+      // Note: Because the Admin Mobile App uses a client-side passcode, 
+      // this document is publicly writable. 
+      allow write: if true;
+    }
+  }
+}

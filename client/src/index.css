@@ -222,8 +222,9 @@ body, #root, .app {
   position: relative;
   display: inline-block;
   margin: 0 auto;
-  max-width: 420px;
-  width: 100%;
+  width: 42vw;
+  max-width: 560px;
+  min-width: 280px;
 }
 .hero-cookie-img {
   width: 100%;
@@ -238,10 +239,35 @@ body, #root, .app {
 }
 
 /* Floating feature cards */
-.hero-card {
+.hero-card-wrapper {
   position: absolute;
-  top: 55%;
-  transform: translateY(-50%);
+  z-index: 10;
+  animation: cardFloat 6s ease-in-out infinite;
+}
+@keyframes cardFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-12px); }
+}
+.hero-card-left-1 {
+  top: 38%;
+  left: 3rem;
+}
+.hero-card-left-2 {
+  top: 68%;
+  left: 1.5rem;
+  animation-delay: -1.5s;
+}
+.hero-card-right-1 {
+  top: 38%;
+  right: 3rem;
+  animation-delay: -2.5s;
+}
+.hero-card-right-2 {
+  top: 68%;
+  right: 1.5rem;
+  animation-delay: -3.8s;
+}
+.hero-card {
   background: rgba(255, 255, 255, 0.95);
   backdrop-filter: blur(14px);
   border: 1px solid rgba(216, 48, 88, 0.2);
@@ -252,19 +278,13 @@ body, #root, .app {
   gap: 1rem;
   box-shadow: var(--shadow-soft);
   text-align: left;
-  z-index: 10;
-  animation: cardFloat 5s ease-in-out infinite;
+  cursor: pointer;
+  transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s, border-color 0.3s;
 }
-@keyframes cardFloat {
-  0%, 100% { transform: translateY(-50%) translateY(0); }
-  50% { transform: translateY(-50%) translateY(-10px); }
-}
-.hero-card-left {
-  left: 2rem;
-}
-.hero-card-right {
-  right: 2rem;
-  animation-delay: -2.5s;
+.hero-card:hover {
+  transform: scale(1.05) translateY(-3px);
+  box-shadow: var(--shadow-hover);
+  border-color: var(--cherry-red);
 }
 .hero-card-emoji {
   font-size: 2rem;
@@ -856,7 +876,7 @@ body, #root, .app {
   .nav-links {
     display: none;
   }
-  .hero-card {
+  .hero-card-wrapper {
     display: none;
   }
   .section-header-split {
