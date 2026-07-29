@@ -505,7 +505,17 @@ export default function App() {
       <section className="catalog-section">
         {categoriesData.map((cat) => {
           const catData = productsDataState[cat.id];
-          if (!catData) return null;
+          if (!catData || !catData.items) return null;
+          const sortedItems = [...catData.items].sort((a, b) => {
+            const isPremiumA = a.tag?.toUpperCase() === 'PREMIUM' ? 1 : 0;
+            const isPremiumB = b.tag?.toUpperCase() === 'PREMIUM' ? 1 : 0;
+            if (isPremiumA !== isPremiumB) return isPremiumB - isPremiumA;
+            
+            const hasTagA = a.tag ? 1 : 0;
+            const hasTagB = b.tag ? 1 : 0;
+            return hasTagB - hasTagA;
+          });
+
           return (
             <div key={cat.id} className="catalog-category-block" id={`cat-${cat.id}`}>
               <div className="catalog-cat-header">
@@ -517,9 +527,8 @@ export default function App() {
               </div>
 
               <div className="catalog-grid">
-                {catData.items.map((item, i) => (
+                {sortedItems.map((item, i) => (
                   <div key={i} className="catalog-card">
-                    {item.tag && <span className="catalog-tag">{item.tag}</span>}
                     <h4 className="catalog-item-name">{item.name}</h4>
                     <div className="catalog-price-list">
                       {item.prices.map((p, j) => (
@@ -533,6 +542,7 @@ export default function App() {
                         </div>
                       ))}
                     </div>
+                    {item.tag && <span className="catalog-tag-bottom">{item.tag}</span>}
                   </div>
                 ))}
               </div>

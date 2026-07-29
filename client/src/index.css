@@ -712,24 +712,25 @@ body, #root, .app {
   transform: translateY(-4px);
   box-shadow: var(--shadow-hover);
 }
-.catalog-tag {
-  position: absolute;
-  top: 1rem;
-  right: 1rem;
-  padding: 0.2rem 0.6rem;
-  background: var(--rose-light);
-  color: var(--cherry-red);
-  font-size: 0.65rem;
-  font-weight: 800;
-  border-radius: var(--radius-pill);
-  letter-spacing: 0.05em;
-}
 .catalog-item-name {
   font-family: 'Playfair Display', serif;
   font-size: 1.15rem;
   font-weight: 700;
   color: var(--text-dark);
   margin-bottom: 1rem;
+}
+.catalog-tag-bottom {
+  align-self: flex-start;
+  margin-top: auto;
+  padding: 0.25rem 0.6rem;
+  background: var(--rose-light);
+  color: var(--cherry-red);
+  font-size: 0.65rem;
+  font-weight: 800;
+  border-radius: var(--radius-pill);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  display: inline-block;
 }
 .catalog-price-list {
   display: flex;
