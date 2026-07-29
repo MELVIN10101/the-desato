@@ -196,6 +196,7 @@ export default function App() {
   const [cart, setCart] = useState([]);
   const [showCart, setShowCart] = useState(false);
   const [toast, setToast] = useState({ show: false, message: '' });
+  const [eggPreferences, setEggPreferences] = useState({}); // { [itemName/offerId]: 'Eggless' | 'With Egg' }
 
   // Toast Helper
   const showToastMsg = (msg) => {
@@ -212,20 +213,20 @@ export default function App() {
   };
 
   // Add item to cart
-  const addToCart = (name, size, priceStr) => {
+  const addToCart = (name, size, priceStr, preference = 'Eggless') => {
     const priceNum = parsePrice(priceStr);
-    const cartItemId = `${name}-${size}`;
+    const cartItemId = `${name}-${size}-${preference}`;
     
     setCart((prevCart) => {
       const existingItem = prevCart.find((item) => item.id === cartItemId);
       if (existingItem) {
-        showToastMsg(`Increased quantity of ${name} (${size})! 🛒`);
+        showToastMsg(`Increased quantity of ${name} (${size}) [${preference}]! 🛒`);
         return prevCart.map((item) =>
           item.id === cartItemId ? { ...item, quantity: item.quantity + 1 } : item
         );
       }
-      showToastMsg(`Added ${name} (${size}) to cart! 🛒`);
-      return [...prevCart, { id: cartItemId, name, size, price: priceNum, priceString: priceStr, quantity: 1 }];
+      showToastMsg(`Added ${name} (${size}) [${preference}] to cart! 🛒`);
+      return [...prevCart, { id: cartItemId, name, size, price: priceNum, priceString: priceStr, preference, quantity: 1 }];
     });
   };
 
@@ -264,7 +265,7 @@ export default function App() {
     cart.forEach((item) => {
       const subtotal = item.price * item.quantity;
       total += subtotal;
-      invoice += `• ${item.quantity}x ${item.name} (${item.size}) - ₹${subtotal}\n`;
+      invoice += `• ${item.quantity}x ${item.name} (${item.size}) [${item.preference}] - ₹${subtotal}\n`;
     });
     
     invoice += `------------------------------\n`;
@@ -369,7 +370,7 @@ export default function App() {
               <span className="hero-card-emoji">🍫</span>
               <div className="hero-card-text">
                 <h4>Brownie Slabs</h4>
-                <p>100% Eggless with Nutella Dip</p>
+                <p>Egg &amp; Eggless with Nutella Dip</p>
               </div>
             </div>
           </div>
@@ -442,8 +443,8 @@ export default function App() {
           <div className="story-grid">
             <div className="story-box">
               <span className="story-icon">🌱</span>
-              <h3>100% Eggless</h3>
-              <p>All our cookies, brownies, cakes, and treats are strictly vegetarian and 100% eggless without compromising on richness.</p>
+              <h3>100% Eggless*</h3>
+              <p>All bakes are strictly eggless, except for our fudgy brownies which are customizable with egg and eggless options!</p>
             </div>
             <div className="story-box">
               <span className="story-icon">🧈</span>
@@ -492,7 +493,24 @@ export default function App() {
                   </div>
                 </div>
                 
-                <button className="offer-card-cta" onClick={() => addToCart(offer.title, offer.size, offer.newPrice)}>
+                {offer.title.toLowerCase().includes('brownie') && (
+                  <div className="egg-preference-selector" style={{ width: '100%' }}>
+                    <button 
+                      className={`preference-btn eggless ${eggPreferences[offer.id] !== 'With Egg' ? 'active' : ''}`}
+                      onClick={() => setEggPreferences(prev => ({ ...prev, [offer.id]: 'Eggless' }))}
+                    >
+                      🥚 Eggless
+                    </button>
+                    <button 
+                      className={`preference-btn withegg ${eggPreferences[offer.id] === 'With Egg' ? 'active' : ''}`}
+                      onClick={() => setEggPreferences(prev => ({ ...prev, [offer.id]: 'With Egg' }))}
+                    >
+                      🍳 With Egg
+                    </button>
+                  </div>
+                )}
+                
+                <button className="offer-card-cta" onClick={() => addToCart(offer.title, offer.size, offer.newPrice, offer.title.toLowerCase().includes('brownie') ? (eggPreferences[offer.id] || 'Eggless') : 'Eggless')}>
                   Add to Cart 🛒
                 </button>
               </div>
@@ -530,13 +548,31 @@ export default function App() {
                 {sortedItems.map((item, i) => (
                   <div key={i} className="catalog-card">
                     <h4 className="catalog-item-name">{item.name}</h4>
+                    
+                    {cat.id === 'brownies' && (
+                      <div className="egg-preference-selector" style={{ marginBottom: '1.2rem' }}>
+                        <button 
+                          className={`preference-btn eggless ${eggPreferences[item.name] !== 'With Egg' ? 'active' : ''}`}
+                          onClick={() => setEggPreferences(prev => ({ ...prev, [item.name]: 'Eggless' }))}
+                        >
+                          🥚 Eggless
+                        </button>
+                        <button 
+                          className={`preference-btn withegg ${eggPreferences[item.name] === 'With Egg' ? 'active' : ''}`}
+                          onClick={() => setEggPreferences(prev => ({ ...prev, [item.name]: 'With Egg' }))}
+                        >
+                          🍳 With Egg
+                        </button>
+                      </div>
+                    )}
+
                     <div className="catalog-price-list">
                       {item.prices.map((p, j) => (
                         <div key={j} className="catalog-price-row">
                           <span className="size-label">{p.size}</span>
                           <span className="dots-line" />
                           <span className="price-label">{p.price}</span>
-                          <button className="price-add-btn" onClick={() => addToCart(item.name, p.size, p.price)}>
+                          <button className="price-add-btn" onClick={() => addToCart(item.name, p.size, p.price, cat.id === 'brownies' ? (eggPreferences[item.name] || 'Eggless') : 'Eggless')}>
                             + Add
                           </button>
                         </div>
@@ -626,7 +662,7 @@ export default function App() {
           </div>
 
           <p className="footer-tagline">INDULGE IN SWEET ECSTASY</p>
-          <p className="footer-subtagline">100% Eggless • Pure Butter • Made with Love in Chennai ❤️</p>
+          <p className="footer-subtagline">100% Eggless Bakes (Egg options for Brownies) • Pure Butter • Made with Love in Chennai ❤️</p>
           <div className="footer-copyright">
             <span>© {new Date().getFullYear()} THE DESATO. All rights reserved.</span>
           </div>
@@ -654,6 +690,9 @@ export default function App() {
                   <div className="cart-item-details">
                     <h4 className="cart-item-name">{item.name}</h4>
                     <span className="cart-item-size">{item.size} • {item.priceString}</span>
+                    <span className={`cart-item-pref-tag ${item.preference === 'With Egg' ? 'withegg' : 'eggless'}`}>
+                      {item.preference === 'With Egg' ? '🍳 With Egg' : '🥚 Eggless'}
+                    </span>
                   </div>
                   <div className="cart-item-actions">
                     <div className="cart-qty-controls">
