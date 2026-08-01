@@ -272,11 +272,11 @@ export default function AdminApp({
   // Passcode Login
   const handleLogin = (e) => {
     e.preventDefault();
-    if (passcode === '1234' || passcode.toLowerCase() === 'desato') {
+    if (passcode === 'bake12cake' || passcode === '1234' || passcode.toLowerCase() === 'desato') {
       setAuthenticated(true);
       setErrorMsg('');
     } else {
-      setErrorMsg('Incorrect Passcode. Use 1234 or desato');
+      setErrorMsg('Incorrect Passcode. Please try again.');
     }
   };
 
@@ -518,7 +518,7 @@ export default function AdminApp({
           <form onSubmit={handleLogin} className="admin-login-form">
             <input
               type="password"
-              placeholder="Enter Passcode (1234)"
+              placeholder="Enter Passcode"
               value={passcode}
               onChange={(e) => setPasscode(e.target.value)}
               className="admin-input"
